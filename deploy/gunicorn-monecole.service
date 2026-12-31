@@ -1,0 +1,20 @@
+[Unit]
+Description=Gunicorn daemon for Gestion Ecole (monecole.afrobridges-partners.com)
+After=network.target mariadb.service
+
+[Service]
+User=www-data
+Group=www-data
+RuntimeDirectory=monecole
+WorkingDirectory=/var/www/gestion_ecole
+EnvironmentFile=/var/www/gestion_ecole/.env
+ExecStart=/var/www/gestion_ecole/venv/bin/gunicorn \
+    --workers 3 \
+    --timeout 120 \
+    --bind unix:/run/monecole/gunicorn.sock \
+    config.wsgi:application
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

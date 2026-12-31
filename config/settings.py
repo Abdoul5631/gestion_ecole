@@ -136,6 +136,7 @@ USE_TZ = True
 
 # ─── FICHIERS STATIQUES ────────────────────
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # ─── MEDIA (logos, uploads) ────────────────
 MEDIA_URL  = '/media/'
