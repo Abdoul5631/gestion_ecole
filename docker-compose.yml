@@ -1,0 +1,63 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: monecole_db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-gestion_ecole}
+      MARIADB_USER: ${DB_USER:-gestion_ecole_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - monecole_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - monecole_internal
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: monecole_backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - monecole_media:/app/media
+      - monecole_static:/app/staticfiles
+    networks:
+      - monecole_internal
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: monecole_web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    volumes:
+      - monecole_media:/app/media:ro
+      - monecole_static:/app/staticfiles:ro
+    networks:
+      - monecole_internal
+      - saniyapur_proxy
+
+volumes:
+  monecole_db_data:
+  monecole_media:
+  monecole_static:
+
+networks:
+  monecole_internal:
+    driver: bridge
+  saniyapur_proxy:
+    external: true
+    name: saniyapur_saniyapur_network
